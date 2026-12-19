@@ -1,0 +1,55 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+dist-ssr/
+coverage/
+src-tauri/target/
+src-tauri/gen/
+
+# Secrets & Environment Variables (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.sig
+*.jks
+*.keystore
+*.kdbx
+id_rsa*
+id_ed25519*
+id_ecdsa*
+.npmrc
+.pypirc
+.netrc
+auth.json
+credentials.json
+client_secret*.json
+cookies.txt
+
+# Local AI / Agent Tooling & Internal Specs
+.serena/
+.claude/
+.codex/
+.gemini/
+.agents/
+.design/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+
+# OS, Editor & Temporary Files
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo

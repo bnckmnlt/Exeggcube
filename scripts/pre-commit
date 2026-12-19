@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+if [ -f "../agy-fleet/lib/fleet_core.py" ]; then
+  python3 - <<'PY'
+import importlib.util
+import pathlib
+import sys
+
+spec = importlib.util.spec_from_file_location("fleet_core", "../agy-fleet/lib/fleet_core.py")
+if spec is None or spec.loader is None:
+    sys.exit("pre-commit: failed to load ../agy-fleet/lib/fleet_core.py")
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+models = sorted(set(getattr(mod, "_WORKER_MODELS", {}).values()))
+for val in getattr(mod, "_MAIN_MODE_SPECS", {}).values():
+    model = val[1] if isinstance(val, (tuple, list)) and len(val) >= 2 else val
+    if isinstance(model, str) and model:
+        models.append(model)
+models = sorted(set(models))
+
+missing = []
+for target in ("src-tauri/src/onboarding.rs", "src/bridge.ts"):
+    text = pathlib.Path(target).read_text(encoding="utf-8")
+    for model in models:
+        if model not in text:
+            missing.append(f"  {model} missing from {target}")
+
+if missing:
+    print("pre-commit: model parity drift vs ../agy-fleet/lib/fleet_core.py:", file=sys.stderr)
+    print("\n".join(missing), file=sys.stderr)
+    sys.exit(1)
+PY
+fi
+
+node scripts/verify-guardrails.mjs
+
+exec npm run check

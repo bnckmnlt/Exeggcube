@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="exeggcube-logo-title">
+  <title id="exeggcube-logo-title">Exeggcube logo</title>
+  <g id="symbol">
+    <path fill="#A371F7" d="M 49 52 C 61 52, 69 66, 69 90 V 123.52 L 32 102.15 C 29 93, 28 83, 29 74 C 31 59, 39 52, 49 52 Z"/>
+    <path fill="#A371F7" d="M 207 52 C 217 52, 225 59, 227 74 C 228 83, 227 93, 224 102.15 L 187 123.52 V 90 C 187 66, 195 52, 207 52 Z"/>
+    <path fill="#A371F7" d="M 118 22 L 131 35 L 123 43 L 158 78 L 175 61 C 177 74, 177 87, 176 100 C 175 112, 173 122, 171 131.75 L 128 156.58 L 85 131.75 C 83 122, 81 112, 80 100 C 78 55, 96 25, 118 22 Z"/>
+    <path fill="#E3B341" d="M 128 18 C 149 18, 166 29, 175 47 L 158 64 L 137 43 L 145 35 Z"/>
+    <path fill="#2F81F7" d="M 30 114 L 120 165.96 V 236 L 48 194.43 C 37 188.08, 30 184, 30 171 Z"/>
+    <path fill="#2F81F7" d="M 136 165.96 L 226 114 V 171 C 226 184, 219 188.08, 208 194.43 L 136 236 Z"/>
+  </g>
+</svg>

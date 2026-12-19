@@ -1,0 +1,37 @@
+{
+  "name": "agy-fleet-desktop",
+  "version": "0.1.0",
+  "description": "Exeggcube — Tactical desktop control plane for multi-account AI coding fleets",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 1422 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "verify:guardrails": "node scripts/verify-guardrails.mjs",
+    "test": "vitest run",
+    "check": "tsc --noEmit && CI=1 vitest run && PATH=\"$HOME/.cargo/bin:$PATH\" cargo test --manifest-path src-tauri/Cargo.toml && PATH=\"$HOME/.cargo/bin:$PATH\" cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",
+    "install:local": "npm run build && PATH=\"$HOME/.cargo/bin:$PATH\" cargo build --manifest-path src-tauri/Cargo.toml --release && install -m 0755 src-tauri/target/release/agy-fleet-desktop \"$HOME/.local/bin/agy-fleet-desktop.new\" && mv -f \"$HOME/.local/bin/agy-fleet-desktop.new\" \"$HOME/.local/bin/agy-fleet-desktop\" && ln -sf \"$HOME/.local/bin/agy-fleet-desktop\" \"$HOME/.local/bin/exeggcube\" && mkdir -p \"$HOME/.local/share/icons\" && install -m 0644 src-tauri/icons/icon.png \"$HOME/.local/share/icons/exeggcube.png\" && install -m 0644 src-tauri/icons/icon.png \"$HOME/.local/share/icons/agy-fleet-desktop.png\""
+  },
+  "dependencies": {
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@tauri-apps/api": "^2.2.0",
+    "@ui-sdk/core": "^0.1.0-beta.26",
+    "@ui-sdk/react": "^0.1.0-beta.26",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^19.2.10",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.7.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
