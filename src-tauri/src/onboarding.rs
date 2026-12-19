@@ -3744,6 +3744,7 @@ mod tests {
         let mk = |name: &str| {
             let p = bin.join(name);
             fs::write(&p, "#!/bin/sh\n").unwrap();
+            #[cfg(unix)]
             fs::set_permissions(&p, fs::Permissions::from_mode(0o755)).unwrap();
         };
         let path_env = bin.to_string_lossy().into_owned();
@@ -3753,7 +3754,12 @@ mod tests {
         mk("npm");
         let both = detect_environment_in(&root, &DesktopSettings::default(), None, &path_env);
         assert!(both.tools[0].installed);
-        assert!(both.tools[0].path.as_deref().unwrap().ends_with("/node"));
+        assert_eq!(
+            Path::new(both.tools[0].path.as_deref().unwrap())
+                .file_name()
+                .and_then(|s| s.to_str()),
+            Some("node")
+        );
         let _ = fs::remove_dir_all(&root);
     }
 
@@ -3766,8 +3772,11 @@ mod tests {
         let ponytail = root.join(".gemini/config/rules/ponytail.md");
         assert!(skill.is_file() && ponytail.is_file());
         assert!(root.join(".gemini/config/rules/tool-choice.md").is_file());
-        assert_eq!(fs::metadata(&skill).unwrap().permissions().mode() & 0o777, 0o600);
-        assert_eq!(fs::metadata(&ponytail).unwrap().permissions().mode() & 0o777, 0o600);
+        #[cfg(unix)]
+        {
+            assert_eq!(fs::metadata(&skill).unwrap().permissions().mode() & 0o777, 0o600);
+            assert_eq!(fs::metadata(&ponytail).unwrap().permissions().mode() & 0o777, 0o600);
+        }
 
         let report = detect_environment_in(&root, &DesktopSettings::default(), None, "");
         assert!(report.skills_installed);

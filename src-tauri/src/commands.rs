@@ -386,6 +386,7 @@ fn is_in_temp_dir(path: &Path) -> bool {
     false
 }
 
+#[cfg(unix)]
 fn is_trusted_ntfs_repos_path(
     canon: &Path,
     home: &Path,
@@ -449,13 +450,13 @@ fn is_safe_executable_file_for_home(
     true
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 fn is_safe_executable_file_with_temp_policy(path: &Path, reject_temp_dir: bool) -> bool {
     let home = home_dir_or_fallback();
     is_safe_executable_file_for_home(path, &home, None, reject_temp_dir)
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 pub fn is_safe_executable_file(path: &Path) -> bool {
     is_safe_executable_file_with_temp_policy(path, !cfg!(test))
 }
@@ -708,7 +709,7 @@ pub fn validate_repo_cwd_with_root(cwd: &str, repos_root: &str) -> Result<PathBu
     validate_canonical_repo_path_with_roots(&canon, &roots)
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 pub fn validate_repo_cwd(cwd: &str) -> Result<PathBuf, String> {
     let settings = load_settings();
     validate_repo_cwd_with_root(cwd, &settings.repos_root)
@@ -1169,8 +1170,11 @@ pub async fn fleet_status(
                 )?
             } else {
                 #[cfg(windows)]
-                let mut cmd = if use_wsl {
-                    if let Some(wsl) = find_executable_in_path("wsl.exe", &path_env) {
+                let mut cmd = match use_wsl
+                    .then(|| find_executable_in_path("wsl.exe", &path_env))
+                    .flatten()
+                {
+                    Some(wsl) => {
                         let wsl_dir = to_wsl_path(&fleet_dir);
                         let mut c = Command::new(wsl);
                         c.args([
@@ -1183,19 +1187,14 @@ pub async fn fleet_status(
                             STATUS_PYTHON_SCRIPT,
                         ]);
                         c
-                    } else {
+                    }
+                    None => {
                         let mut c = Command::new("python3");
                         c.args(["-c", STATUS_PYTHON_SCRIPT])
                             .env("PYTHONPATH", &fleet_dir)
                             .env("AGY_FLEET_DIR", &fleet_dir);
                         c
                     }
-                } else {
-                    let mut c = Command::new("python3");
-                    c.args(["-c", STATUS_PYTHON_SCRIPT])
-                        .env("PYTHONPATH", &fleet_dir)
-                        .env("AGY_FLEET_DIR", &fleet_dir);
-                    c
                 };
 
                 #[cfg(unix)]
@@ -1993,34 +1992,27 @@ pub async fn fleet_dispatch_task(
     res
 }
 
+#[cfg(unix)]
 fn process_tree_alive(pid: u32) -> bool {
-    #[cfg(unix)]
+    let pgid = format!("-{pid}");
+    if Command::new("kill")
+        .args(["-s", "0", "--", &pgid])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .is_ok_and(|s| s.success())
     {
-        let pgid = format!("-{pid}");
-        if Command::new("kill")
-            .args(["-s", "0", "--", &pgid])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
-            .is_ok_and(|s| s.success())
-        {
-            return true;
-        }
-        let pid_str = pid.to_string();
-        Command::new("kill")
-            .args(["-s", "0", "--", &pid_str])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
-            .is_ok_and(|s| s.success())
+        return true;
     }
-    #[cfg(not(unix))]
-    {
-        let _ = pid;
-        false
-    }
+    let pid_str = pid.to_string();
+    Command::new("kill")
+        .args(["-s", "0", "--", &pid_str])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .is_ok_and(|s| s.success())
 }
 
 #[tauri::command]
@@ -2210,6 +2202,7 @@ fn powershell_encoded_command(script: &str) -> String {
 }
 
 struct TerminalJob {
+    #[cfg_attr(not(unix), allow(dead_code))]
     bash: String,
     powershell: String,
     cmd: String,
