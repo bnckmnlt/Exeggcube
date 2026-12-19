@@ -2843,18 +2843,20 @@ mod tests {
     #[test]
     fn discovers_git_repos_up_to_depth_two() {
         let root = make_temp_dir("repos");
-        fs::create_dir_all(root.join("alpha/.git")).unwrap();
-        fs::create_dir_all(root.join("group/beta/.git")).unwrap();
-        fs::create_dir_all(root.join("group/nested/too_deep/.git")).unwrap();
+        fs::create_dir_all(root.join("alpha").join(".git")).unwrap();
+        fs::create_dir_all(root.join("group").join("beta").join(".git")).unwrap();
+        fs::create_dir_all(root.join("group").join("nested").join("too_deep").join(".git")).unwrap();
         fs::create_dir_all(root.join("not_a_repo")).unwrap();
-        fs::create_dir_all(root.join(".hidden/.git")).unwrap();
+        fs::create_dir_all(root.join(".hidden").join(".git")).unwrap();
 
         let found = list_repo_dirs_in(&root).unwrap();
         let root_s = root.to_string_lossy().into_owned();
         let alpha_s = root.join("alpha").to_string_lossy().into_owned();
-        let beta_s = root.join("group/beta").to_string_lossy().into_owned();
+        let beta_s = root.join("group").join("beta").to_string_lossy().into_owned();
         let deep_s = root
-            .join("group/nested/too_deep")
+            .join("group")
+            .join("nested")
+            .join("too_deep")
             .to_string_lossy()
             .into_owned();
         let hidden_s = root.join(".hidden").to_string_lossy().into_owned();
